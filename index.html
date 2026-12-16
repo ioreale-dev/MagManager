@@ -27,14 +27,6 @@ html,body{height:100%}
 *{box-sizing:border-box}
 body{background:linear-gradient(to bottom,var(--wall) 0%,#e0e1e2 44%,var(--floor) 58%,#f0f0f0 100%);color:var(--ink);overflow:hidden;font-family:var(--body)}
 button,input,select{font:inherit;color:inherit}
-select[data-f="codice"]{text-overflow:ellipsis;font-size:16px}
-.cercaCod input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:#f6f7f9;font-size:16px}
-.trovaCod{list-style:none;margin:6px 0 0;padding:4px;border:1px solid var(--line);border-radius:8px;background:var(--paper);box-shadow:0 6px 18px rgba(20,25,32,.12);display:flex;flex-direction:column;gap:2px;max-height:260px;overflow-y:auto}
-.trovaCod button{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:9px 10px;min-height:44px;border:0;border-radius:6px;background:none;text-align:left;cursor:pointer}
-.trovaCod button:hover,.trovaCod button:active,.trovaCod button:focus-visible{background:#e8eefc}
-.trovaCod b{font-weight:600;overflow-wrap:anywhere}
-.trovaCod small{color:var(--muted);overflow-wrap:anywhere}
-.trovaCod .hint{padding:8px 10px}
 #scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #scene.hot{cursor:pointer}
 #scene.ruota{cursor:grabbing}
@@ -150,6 +142,40 @@ body.con-scheda #apriProdotti{right:calc(400px + 16px)}
 .ptag.trovato{background:var(--sel);border-color:var(--sel-bordo);color:var(--sel-ink)}
 @keyframes trovato{0%{outline-color:transparent}40%{outline-color:var(--sel-bordo)}}
 @media (prefers-reduced-motion:reduce){.pal.trovato{animation:none}}
+/* scelta del codice nel pallet: elenco toccabile, funziona anche su iPhone */
+label input{font-size:16px}
+.scelta{list-style:none;margin:0;padding:4px;max-height:240px;overflow-y:auto;border:1px solid var(--line);border-radius:8px;background:var(--paper);box-shadow:0 6px 18px rgba(20,25,32,.12)}
+.scelta li{padding:9px 10px;border-radius:6px;cursor:pointer;display:flex;flex-direction:column;gap:1px}
+.scelta li:hover,.scelta li.on{background:#e8eefc}
+.scelta b{font-weight:600;overflow-wrap:anywhere}
+.scelta small{color:var(--muted);overflow-wrap:anywhere}
+.scelta li.vuoto{cursor:default;color:var(--muted)}
+.scelta li.vuoto:hover{background:none}
+/* i 6 posti della sezione: schema 2 piani × 3 colonne */
+.schema{display:grid;grid-template-columns:46px repeat(3,minmax(0,1fr));gap:6px;position:sticky;top:-14px;z-index:2;margin:-14px -18px 0;padding:10px 18px;background:var(--paper);border-bottom:1px solid var(--line)}
+.schema .piano{align-self:center;font-size:.72rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.posto{min-height:54px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:6px 8px;border:2px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);text-align:left;cursor:pointer;min-width:0}
+.posto .n{font:700 1.25rem/1 var(--display)}
+.posto .cosa{font-size:.76rem;line-height:1.2;overflow-wrap:anywhere;color:var(--muted)}
+.posto.free{background:#eef8f1;border-color:#b9e0c6}
+.posto.occ{background:#fdeeed;border-color:#f0b9b4}
+.posto.occ .cosa{color:var(--ink);font-weight:600}
+.posto.appeso{border-style:dashed;opacity:.6}
+.posto.sel{border-color:var(--sel-bordo);box-shadow:0 0 0 3px var(--sel)}
+.posto.trovato{animation:trovato 1.2s ease-out 2}
+@media (max-width:759px){
+  .schema{grid-template-columns:40px repeat(3,minmax(0,1fr));gap:5px;padding:8px 18px}
+  .posto{min-height:44px;padding:4px 6px;gap:1px}
+  .posto .n{font-size:1.05rem}
+  .posto .cosa{font-size:.68rem}
+  body.con-scheda .legenda,body.con-scheda #titolo{display:none}
+}
+.pbody{scroll-padding-top:150px}   /* ciò che si apre o si tocca non finisce sotto lo schema dei posti */
+@media (max-width:759px){ .pbody{scroll-padding-top:125px} }
+.riga{display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px dashed var(--line)}
+.riga > h4{margin:0;font:700 1.1rem/1 var(--display)}
+.ptag.occ{border-color:var(--rosso)}
+.ptag.sel{background:var(--sel);border-color:var(--sel-bordo);color:var(--sel-ink)}
 #marchio{position:fixed;z-index:3;top:calc(18px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));font:700 1.7rem/1 var(--display);letter-spacing:.01em;color:var(--ink);pointer-events:none}
 body.non-home #marchio{display:none}
 .dati{display:flex;flex-direction:column;gap:8px;margin-top:8px;padding-top:14px;border-top:1px solid var(--line)}
@@ -244,7 +270,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 
 /* --- misure in metri, ricavate dalla foto --- */
 const M = { altezza:7.5, campata:2.7, campate:4, livelli:4, profondita:1.1, schiena:0.25, corridoio:4.4,
-            correnti:[2.25,4.35,6.45], maxPallet:6 };
+            correnti:[2.25,4.35,6.45], };
 const L = M.campate*M.campata;
 /* File da sinistra a destra. doppia = due scaffali schiena contro schiena. */
 const FILE = [ {doppia:false}, {doppia:true}, {doppia:true}, {doppia:true} ];
@@ -422,61 +448,99 @@ const cilindro = new THREE.CylinderGeometry(1, 1, 1, 22);
 const cono = new THREE.CylinderGeometry(.25, 1, 1, 14);
 const versoZ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0), Math.PI/2), fermo = new THREE.Quaternion();
 const mat4 = (x,y,z,q,sx,sy,sz) => new THREE.Matrix4().compose(new THREE.Vector3(x,y,z), q, new THREE.Vector3(sx,sy,sz));
+/* --- i 6 posti di una cella: 3 colonne × 2 piani ---
+   Posti 1-3 sul ripiano (da sinistra, visti dal corridoio), posti 4-6 sopra i bancali 1-3.
+   Ogni bancale può portare più prodotti: si impilano uno sopra l'altro sul bancale. */
+const NSLOT = 6, COLONNE = 3;
+const pianoSlot = s => s < COLONNE ? 0 : 1, colSlot = s => s % COLONNE;
+function geoCella(c, k, l) {
+  const b = cella(c,k,l), z0 = b.min.z + .12, z1 = b.max.z - .12, g = .08, w = (z1 - z0 - g*(COLONNE-1))/COLONNE;
+  const ys = pianoDi(l), tetto = l < M.livelli ? M.correnti[l-1] - .12 : ys + 2.1;
+  const col = i => { const za = c.faccia > 0 ? z1 - i*(w+g) - w : z0 + i*(w+g); return {za, zb:za+w, mid:za+w/2}; };
+  return {b, ys, tetto, meta: ys + (tetto - ys)/2, w, col};
+}
+/* cornice gialla attorno a un posto (sotto o sopra) */
+function cornicePosto(gr, c, k, l, s) {
+  gr.clear(); if (!c || s == null) return;
+  const G = geoCella(c,k,l), {za, zb} = G.col(colSlot(s)), t = .07, x = c.xf + c.faccia*.32;
+  const y0 = pianoSlot(s) ? G.meta + .02 : G.ys + .03, y1 = pianoSlot(s) ? G.tetto - .04 : G.meta - .02;
+  for (const [cy,cz,sy,sz] of [[(y0+y1)/2,za,y1-y0+t,t],[(y0+y1)/2,zb,y1-y0+t,t],[y0,(za+zb)/2,t,zb-za+t],[y1,(za+zb)/2,t,zb-za+t]]) {
+    const m = new THREE.Mesh(box, CORNICE); m.position.set(x,cy,cz); m.scale.set(t,sy,sz); gr.add(m);
+  }
+}
+const corniceSlot = new THREE.Group(); scene.add(corniceSlot);
+/* Un bancale: il pallet di legno e sopra i suoi prodotti, uno dopo l'altro. Restituisce la quota del carico. */
+function caricaBancale(pezzi, c, xc, mid, len, ys, cima, righe) {
+  const prof = M.profondita;
+  pezzi.legno.push(mat4(xc, ys + ROLL.pallet - .02, mid, fermo, prof - .06, .03, len));
+  for (const xs of [c.x0 + .1, xc, c.x1 - .1]) pezzi.legno.push(mat4(xs, ys + .06, mid, fermo, .1, .1, len - .04));
+  let base = ys + ROLL.pallet;
+  for (const r of righe || []) {
+    const tot = Math.floor(Number(r.unita)) || 0;
+    if (!occupato(r) || tot <= 0 || cima - base < .2) continue;
+    base = caricaRiga(pezzi, c, xc, mid, len, base, cima, tot, r);
+  }
+  return base;
+}
+function caricaRiga(pezzi, c, xc, mid, len, base, cima, tot, r) {
+  const prof = M.profondita;
+  if (chiave(r.codice).startsWith('comar')) {          /* COMAR: grandi bobine in piedi */
+    const d = BOBINA.r*2 + BOBINA.gioco, h = Math.min(BOBINA.hMax, cima - base - .02);
+    if (h < .3) return base;
+    const lungo = Math.max(1, Math.floor((len + BOBINA.gioco)/d)), fondo = Math.max(1, Math.floor((prof - .02)/d));
+    const quanti = Math.min(tot, lungo*fondo), colonne = Math.ceil(quanti/fondo);
+    for (let j=0;j<quanti;j++) {
+      const a = Math.floor(j/fondo), q = j % fondo, inColonna = Math.min(fondo, quanti - a*fondo);
+      const zz = mid + (a - (colonne-1)/2)*d, xx = xc + (q - (inColonna-1)/2)*d;
+      pezzi.bobina.push(mat4(xx, base + h/2, zz, fermo, BOBINA.r, h, BOBINA.r));
+      for (const f of [.2, .52, .84]) pezzi.reggia.push(mat4(xx, base + h*f, zz, fermo, BOBINA.r*1.03, .045, BOBINA.r*1.03));
+    }
+    return base + h + .01;
+  }
+  if (tipoDi(r) === 'BOX') {
+    const lz = SCATOLA.l + SCATOLA.gioco, px = SCATOLA.p + SCATOLA.gioco;
+    const lungo = Math.max(1, Math.floor(len/lz)), fondo = Math.max(1, Math.floor((prof - .04)/px));
+    const perStrato = lungo*fondo, strati = Math.floor((cima - base)/SCATOLA.h);
+    if (strati < 1) return base;
+    const quanti = Math.min(tot, perStrato*strati);
+    for (let j=0;j<quanti;j++) {
+      const s = Math.floor(j/perStrato), q = j - s*perStrato, a = q % lungo, rr = Math.floor(q/lungo);
+      const zz = mid + (a - (lungo-1)/2)*lz, xx = xc + (rr - (fondo-1)/2)*px, yy = base + SCATOLA.h*(s + .5);
+      pezzi.scatola.push(mat4(xx, yy, zz, fermo, SCATOLA.p, SCATOLA.h - .006, SCATOLA.l));
+      pezzi.nastro.push(mat4(xx, yy + SCATOLA.h/2 - .002, zz, fermo, .06, .008, SCATOLA.l + .004));
+    }
+    return base + Math.ceil(quanti/perStrato)*SCATOLA.h;
+  }
+  const passo = ROLL.passo*.97, perStrato = Math.max(1, Math.floor((prof - .02)/ROLL.passo));
+  const strati = Math.floor((cima - base - .02)/passo);
+  if (strati < 1) return base;
+  const quanti = Math.min(tot, perStrato*strati);
+  for (let j=0;j<quanti;j++) {
+    const s = Math.floor(j/perStrato), q = j - s*perStrato, inStrato = Math.min(perStrato, quanti - s*perStrato);
+    const xx = xc + (q - (inStrato-1)/2)*ROLL.passo, yy = base + ROLL.r + s*passo;
+    pezzi[s % 2 ? 'rotoloB' : 'rotoloA'].push(mat4(xx, yy, mid, versoZ, ROLL.r, len, ROLL.r));
+    for (const f of [-.3, .3]) pezzi.reggia.push(mat4(xx, yy, mid + f*len, versoZ, ROLL.r*1.05, .035, ROLL.r*1.05));
+  }
+  return base + (Math.ceil(quanti/perStrato) - 1)*passo + ROLL.r*2 + .01;
+}
 function costruisciMerce() {
   for (const c of CORSIE) {
     for (const m of c.mmeshes || []) { scene.remove(m); m.dispose(); }
     c.mmeshes = [];
     c.mmats = c.mmats || Object.fromEntries(Object.entries(MERCE_BASE).map(([k,v]) => [k, v.clone()]));
     const pezzi = {rotoloA:[], rotoloB:[], reggia:[], legno:[], scatola:[], nastro:[], bobina:[], ciuffo:[]};
-    const xc = (c.x0 + c.x1)/2, prof = M.profondita;
+    const xc = (c.x0 + c.x1)/2;
     for (let k=1;k<=M.campate;k++) for (let l=1;l<=M.livelli;l++) {
-      const id = sezId(c,k,l), pal = palletDi(id), n = pal.length;
-      if (!n) continue;
-      const b = cella(c,k,l), z0 = b.min.z + .12, z1 = b.max.z - .12, g = .08, w = (z1 - z0 - g*(n-1))/n;
-      pal.forEach((p,i) => {
-        const tot = Math.floor(Number(p.unitaProdotto)) || 0;
-        if (!occupato(p) || tot <= 0) return;
-        const tipo = tipoDi(p);
-        const za = c.faccia > 0 ? z1 - i*(w+g) - w : z0 + i*(w+g), mid = za + w/2, len = w - .02;
-        const ys = pianoDi(l);
-        pezzi.legno.push(mat4(xc, ys + ROLL.pallet - .02, mid, fermo, prof - .06, .03, len));
-        for (const xs of [c.x0 + .1, xc, c.x1 - .1]) pezzi.legno.push(mat4(xs, ys + .06, mid, fermo, .1, .1, len - .04));
-        const base = ys + ROLL.pallet, cima = Math.min(base + CARICO_MAX, l < M.livelli ? M.correnti[l-1] - .12 : M.altezza + .3);
-        if (chiave(p.codice).startsWith('comar')) {
-          const d = BOBINA.r*2 + BOBINA.gioco, h = Math.max(.4, Math.min(BOBINA.hMax, cima - base - .12));
-          const lungo = Math.max(1, Math.floor((len + BOBINA.gioco)/d)), fondo = Math.max(1, Math.floor((prof - .02)/d));
-          const quanti = Math.min(tot, lungo*fondo), colonne = Math.ceil(quanti/fondo);
-          for (let j=0;j<quanti;j++) {          /* a coppie in profondità, gruppo centrato: come nella foto */
-            const a = Math.floor(j/fondo), r = j % fondo, inColonna = Math.min(fondo, quanti - a*fondo);
-            const zz = mid + (a - (colonne-1)/2)*d, xx = xc + (r - (inColonna-1)/2)*d;
-            pezzi.bobina.push(mat4(xx, base + h/2, zz, fermo, BOBINA.r, h, BOBINA.r));
-            for (const f of [.2, .52, .84]) pezzi.reggia.push(mat4(xx, base + h*f, zz, fermo, BOBINA.r*1.03, .045, BOBINA.r*1.03));
-          }
-          return;
-        }
-        if (tipo === 'BOX') {
-          const lz = SCATOLA.l + SCATOLA.gioco, px = SCATOLA.p + SCATOLA.gioco;
-          const lungo = Math.max(1, Math.floor(len/lz)), fondo = Math.max(1, Math.floor((prof - .04)/px));
-          const perStrato = lungo*fondo, strati = Math.max(1, Math.floor((cima - base)/SCATOLA.h));
-          const quanti = Math.min(tot, perStrato*strati);
-          for (let j=0;j<quanti;j++) {
-            const s = Math.floor(j/perStrato), q = j - s*perStrato, a = q % lungo, r = Math.floor(q/lungo);
-            const zz = mid + (a - (lungo-1)/2)*lz, xx = xc + (r - (fondo-1)/2)*px, yy = base + SCATOLA.h*(s + .5);
-            pezzi.scatola.push(mat4(xx, yy, zz, fermo, SCATOLA.p, SCATOLA.h - .006, SCATOLA.l));
-            pezzi.nastro.push(mat4(xx, yy + SCATOLA.h/2 - .002, zz, fermo, .06, .008, SCATOLA.l + .004));
-          }
-          return;
-        }
-        const perStrato = Math.max(1, Math.floor((prof - .02)/ROLL.passo));
-        const strati = Math.max(1, Math.floor((cima - base)/(ROLL.passo*.97)));
-        const quanti = Math.min(tot, perStrato*strati);
-        for (let j=0;j<quanti;j++) {
-          const s = Math.floor(j/perStrato), q = j - s*perStrato, inStrato = Math.min(perStrato, quanti - s*perStrato);
-          const xx = xc + (q - (inStrato-1)/2)*ROLL.passo, yy = base + ROLL.r + s*ROLL.passo*.97;
-          pezzi[s % 2 ? 'rotoloB' : 'rotoloA'].push(mat4(xx, yy, mid, versoZ, ROLL.r, len, ROLL.r));
-          for (const f of [-.3, .3]) pezzi.reggia.push(mat4(xx, yy, mid + f*len, versoZ, ROLL.r*1.05, .035, ROLL.r*1.05));
-        }
-      });
+      const slots = palletDi(sezId(c,k,l));
+      if (!slots.some(Boolean)) continue;
+      const G = geoCella(c,k,l), len = G.w - .02;
+      for (let col=0; col<COLONNE; col++) {
+        const {mid} = G.col(col), sotto = slots[col], sopra = slots[col + COLONNE];
+        let cimaSotto = G.ys;
+        /* con un bancale sopra, quello sotto ha metà altezza; il bancale sopra poggia sul carico di quello sotto */
+        if (sotto) cimaSotto = caricaBancale(pezzi, c, xc, mid, len, G.ys, sopra ? G.meta : Math.min(G.ys + ROLL.pallet + CARICO_MAX, G.tetto), sotto.righe);
+        if (sopra) caricaBancale(pezzi, c, xc, mid, len, sotto ? cimaSotto + .01 : G.meta, G.tetto, sopra.righe);
+      }
     }
     for (const k in pezzi) {
       if (!pezzi[k].length) continue;
@@ -490,10 +554,25 @@ function costruisciMerce() {
   }
 }
 
-/* --- dati --- */
-const occupato = p => !!String(p?.codice ?? '').trim();
-function statoDi(pal) { const n = pal.length, o = pal.filter(occupato).length; return o === 0 ? 'libero' : o === n ? 'pieno' : 'parziale'; }
+/* --- dati: ogni sezione ha 6 posti; un posto è vuoto (null) o ha un bancale con una o più righe prodotto --- */
+const occupato = r => !!String(r?.codice ?? '').trim();          /* una riga prodotto con il codice scelto */
+const posti = slots => slots.filter(Boolean).length;
+function statoDi(slots) { const o = posti(slots); return o === 0 ? 'libero' : o >= NSLOT ? 'pieno' : 'parziale'; }
 const NOMI = {libero:'Libera', parziale:'In parte occupata', pieno:'Piena'};
+const vuoti = () => Array(NSLOT).fill(null);
+const rigaVuota = () => ({codice:'', unita:'', lotti:[]});
+const rigaDa = r => ({codice:String(r?.codice ?? '').trim(), unita:r?.unita ?? r?.unitaProdotto ?? '',
+  lotti:(r?.lotti || []).map(x => ({lotto:x?.lotto ?? '', unita:x?.unita ?? ''}))});
+/* Formato vecchio: un pallet senza codice ma con unità o lotti si conserva, così non si perde nulla di scritto. */
+const haDati = p => occupato(p) || (p?.unitaProdotto ?? '') !== '' || (p?.lotti || []).some(x => String(x?.lotto ?? '').trim() || (x?.unita ?? '') !== '');
+/* Legge il documento di una sezione, anche nel formato vecchio (elenco di pallet senza posti): i pallet 1–6 diventano i posti 1–6. */
+function normalizza(d) {
+  const out = vuoti();
+  if (Array.isArray(d?.slot)) d.slot.slice(0, NSLOT).forEach((b,i) => { if (b) out[i] = {righe:(b.righe || []).map(rigaDa)}; });
+  else (d?.pallet || []).filter(haDati).slice(0, NSLOT).forEach((p,i) => { out[i] = {righe:[rigaDa(p)]}; });
+  for (let s = COLONNE; s < NSLOT; s++) if (out[s] && !out[s - COLONNE]) { out[s - COLONNE] = out[s]; out[s] = null; }   /* nessun bancale sospeso nel vuoto */
+  return out;
+}
 
 /* --- stato --- */
 const S = {vista:'home', corsia:null, sez:null, hot:null, hotSez:null, anim:null, dati:{}, draft:null, dirty:false, armed:null, err:'',
@@ -509,23 +588,22 @@ const tipoDi = p => trovaProdotto(p?.codice)?.tipoUnita || (TIPI.includes(p?.tip
 const etichetta = pr => pr ? (pr.tipoUnita ? `${pr.codice}-${pr.tipoUnita}` : pr.codice) : '';
 const etichettaCodice = cod => etichetta(trovaProdotto(cod)) || cod;
 let db = null;
-function palletDi(id) { if (S.sez?.id === id && S.draft) return S.draft; return (S.dati[id]?.pallet) || []; }
+function palletDi(id) { if (S.sez?.id === id && S.draft) return S.draft; return S.dati[id] || vuoti(); }   /* i 6 posti della sezione */
 
 function aggiornaLuci() {
   costruisciMerce();
-  luci.clear(); S.segmenti = [];
+  luci.clear(); S.segmenti = []; corniceSlot.clear();
   const c = S.corsia;
   if (c) for (let k=1;k<=M.campate;k++) for (let l=1;l<=M.livelli;l++) {
-    const id = sezId(c,k,l), b = cella(c,k,l), pal = palletDi(id), ys = pianoDi(l);
-    const z0 = b.min.z + .12, z1 = b.max.z - .12;
+    const id = sezId(c,k,l), G = geoCella(c,k,l), slots = palletDi(id), b = G.b, ys = G.ys;
     let segs;
-    if (S.vista === 'sezione' && S.sez?.id === id && pal.length) {
-      const n = pal.length, g = .08, w = (z1 - z0 - g*(n-1))/n;
-      segs = pal.map((p,i) => {          /* il pallet 1 è quello più a sinistra visto dal corridoio */
-        const za = c.faccia > 0 ? z1 - i*(w+g) - w : z0 + i*(w+g);
-        return {za, zb:za+w, stato: occupato(p) ? 'pieno' : 'libero', i};
-      });
-    } else segs = [{za:z0, zb:z1, stato:statoDi(pal)}];
+    if (S.vista === 'sezione' && S.sez?.id === id) {
+      /* nella sezione aperta la luce va per colonna: verde nessun bancale, giallo uno, rosso due */
+      segs = [0,1,2].map(col => { const {za, zb} = G.col(col), n = (slots[col] ? 1 : 0) + (slots[col + COLONNE] ? 1 : 0);
+        return {za, zb, stato: n === 0 ? 'libero' : n === 2 ? 'pieno' : 'parziale'}; });
+      for (let s=0;s<NSLOT;s++) S.segmenti.push({i:s, pos:new THREE.Vector3(c.xf + c.faccia*.06, pianoSlot(s) ? G.meta + .62 : ys + .62, G.col(colSlot(s)).mid)});
+      cornicePosto(corniceSlot, c, k, l, S.slotSel);
+    } else segs = [{za:b.min.z + .12, zb:b.max.z - .12, stato:statoDi(slots)}];
     for (const s of segs) {
       const mid = (s.za + s.zb)/2, len = s.zb - s.za;
       const p = new THREE.Mesh(pianoGeo, LUCE[s.stato].piano);
@@ -534,7 +612,6 @@ function aggiornaLuci() {
       const f = new THREE.Mesh(pianoGeo, LUCE[s.stato].fronte);
       f.rotation.y = c.faccia > 0 ? Math.PI/2 : -Math.PI/2; f.scale.set(len, .85, 1);
       f.position.set(c.xf - c.faccia*(M.profondita - .04), ys + .425, mid); luci.add(f);   /* l'alone sta sul fondo: la merce resta davanti */
-      if (s.i !== undefined) S.segmenti.push({i:s.i, pos:new THREE.Vector3(c.xf + c.faccia*.06, ys + 1.0, mid)});
     }
   }
   draw(); piazzaEtichette();
@@ -684,10 +761,10 @@ function piazzaEtichette() {
   plabels.innerHTML = '';
   if (!plabels.hidden) for (const s of S.segmenti || []) {
     const [x,y] = proietta(s.pos), b = document.createElement('button');
-    b.className = s.i === S.trovato ? 'ptag trovato' : 'ptag'; b.type = 'button'; b.textContent = s.i + 1;
-    b.setAttribute('aria-label', `Vai al pallet ${s.i+1}`);
+    b.className = `ptag${s.i === S.slotSel ? ' sel' : ''}${S.draft?.[s.i] ? ' occ' : ''}`; b.type = 'button'; b.textContent = s.i + 1;
+    b.setAttribute('aria-label', `Apri il posto ${s.i+1}`);
     b.style.left = `${x}px`; b.style.top = `${y}px`;
-    b.addEventListener('click', () => { const el = $(`pal-${s.i}`); el?.scrollIntoView({behavior:'smooth', block:'nearest'}); el?.querySelector('input')?.focus({preventScroll:true}); });
+    b.addEventListener('click', () => scegliPosto(s.i));
     plabels.appendChild(b);
   }
 }
@@ -733,6 +810,7 @@ function preparaSezione(c, k, l) {
   const id = sezId(c,k,l);
   corniceTrovato.clear();
   S.sez = {id, k, l}; S.draft = daDoc(S.dati[id]); S.dirty = false; S.armed = null; S.err = ''; S.trovato = null;
+  S.slotSel = Math.max(0, S.draft.findIndex(Boolean));
   $('salva').textContent = '';
   $('panel').hidden = false; document.body.classList.add('con-scheda'); scheda();
 }
@@ -764,7 +842,7 @@ function chiudiSezione({focus = true} = {}) {
 }
 function indietro() { if (S.vista === 'sezione') chiudiSezione(); else chiudiCorsia(); }
 
-/* --- ricerca per codice prodotto --- */
+/* --- ricerca per codice prodotto o lotto: ogni riga di ogni bancale --- */
 function cercaPallet(testo) {
   const q = testo.trim().toLowerCase();
   if (!q) return [];
@@ -773,18 +851,21 @@ function cercaPallet(testo) {
   for (const id of ids) {
     const [cid, k, l] = id.split('-');
     if (!CORSIE.some(c => c.id === cid)) continue;
-    palletDi(id).forEach((p, i) => {
-      const cod = String(p.codice ?? '').trim();
-      if (!cod) return;
-      if (modoRicerca() === 'lotto') {
-        for (const x of p.lotti || []) {
-          const lt = chiave(x.lotto);
-          if (lt && lt.includes(q)) out.push({id, corsia:cid, k:+k, l:+l, i, p, lotto:x, esatto: lt === q});
+    palletDi(id).forEach((b, i) => {
+      if (!b) return;
+      b.righe.forEach(p => {
+        const cod = String(p.codice ?? '').trim();
+        if (!cod) return;
+        if (modoRicerca() === 'lotto') {
+          for (const x of p.lotti || []) {
+            const lt = chiave(x.lotto);
+            if (lt && lt.includes(q)) out.push({id, corsia:cid, k:+k, l:+l, i, p, lotto:x, esatto: lt === q});
+          }
+        } else {
+          const desc = chiave(trovaProdotto(cod)?.descrizione), et = chiave(etichettaCodice(cod));
+          if (et.includes(q) || desc.includes(q)) out.push({id, corsia:cid, k:+k, l:+l, i, p, esatto: cod.toLowerCase() === q});
         }
-      } else {
-        const desc = chiave(trovaProdotto(cod)?.descrizione), et = chiave(etichettaCodice(cod));
-        if (et.includes(q) || desc.includes(q)) out.push({id, corsia:cid, k:+k, l:+l, i, p, esatto: cod.toLowerCase() === q});
-      }
+      });
     });
   }
   return out.sort((a,b) => (b.esatto - a.esatto) || a.id.localeCompare(b.id, 'it', {numeric:true}) || a.i - b.i);
@@ -803,7 +884,7 @@ function mostraRisultati() {
   lista.innerHTML = trovati.length ? trovati.slice(0, 50).map((r, n) => {
     const lotti = (r.p.lotti || []).map(x => String(x.lotto ?? '').trim()).filter(Boolean);
     const tipo = tipoDi(r.p);
-    const unita = r.p.unitaProdotto === '' || r.p.unitaProdotto == null ? '' : `${r.p.unitaProdotto} ${tipo}`;
+    const unita = r.p.unita === '' || r.p.unita == null ? '' : `${r.p.unita} ${tipo}`;
     const desc = trovaProdotto(r.p.codice)?.descrizione || '';
     let titolo, info;
     if (r.lotto) {
@@ -814,9 +895,9 @@ function mostraRisultati() {
       info = [desc, unita, lotti.length ? `lotti ${lotti.join(', ')}` : ''].filter(Boolean).join(' · ');
     }
     return `<li role="option" id="ris-${n}" data-n="${n}" aria-selected="${n === attivo}">
-      <b>${esc(titolo)}</b><span class="dove">${esc(codiceSez(r.id))} · pallet ${r.i+1}</span>
+      <b>${esc(titolo)}</b><span class="dove">${esc(codiceSez(r.id))} · posto ${r.i+1}</span>
       ${info ? `<small>${esc(info)}</small>` : ''}</li>`;
-  }).join('') : `<li class="vuoto" role="option" aria-disabled="true">${modoRicerca() === 'lotto' ? 'Nessun pallet con questo lotto.' : 'Nessun pallet con questo codice articolo.'}</li>`;
+  }).join('') : `<li class="vuoto" role="option" aria-disabled="true">${modoRicerca() === 'lotto' ? 'Nessun bancale con questo lotto.' : 'Nessun bancale con questo codice articolo.'}</li>`;
   lista.hidden = false; qIn.setAttribute('aria-expanded','true');
   qIn.setAttribute('aria-activedescendant', attivo >= 0 ? 'ris-0' : '');
 }
@@ -849,25 +930,13 @@ async function vaiAlPallet(r, {apri = false} = {}) {
 }
 /* cornice blu attorno a un singolo pallet, sulla vista frontale della corsia */
 const corniceTrovato = new THREE.Group(); scene.add(corniceTrovato);
-function mostraCorniceTrovato(c, k, l, i) {
-  corniceTrovato.clear();
-  const b = cella(c,k,l), n = Math.max(1, palletDi(sezId(c,k,l)).length);
-  const z0 = b.min.z + .12, z1 = b.max.z - .12, g = .08, w = (z1 - z0 - g*(n-1))/n;
-  const za = c.faccia > 0 ? z1 - i*(w+g) - w : z0 + i*(w+g), zb = za + w;
-  const t = .09, x = c.xf + c.faccia*.32, y0 = b.min.y + .05, y1 = b.max.y - .08;
-  for (const [cy,cz,sy,sz] of [[(y0+y1)/2,za,y1-y0+t,t],[(y0+y1)/2,zb,y1-y0+t,t],[y0,(za+zb)/2,t,zb-za+t],[y1,(za+zb)/2,t,zb-za+t]]) {
-    const m = new THREE.Mesh(box, CORNICE); m.position.set(x,cy,cz); m.scale.set(t,sy,sz); corniceTrovato.add(m);
-  }
-  draw();
-}
+function mostraCorniceTrovato(c, k, l, i) { cornicePosto(corniceTrovato, c, k, l, i); draw(); }
 function evidenziaPallet(i) {
-  document.querySelectorAll('.pal.trovato,.ptag.trovato').forEach(el => el.classList.remove('trovato'));
-  S.trovato = i;
-  const card = $(`pal-${i}`); if (!card) return;
+  S.trovato = i; S.slotSel = i; S.armed = null; S.err = '';
+  scheda(); aggiornaLuci();
+  const card = $('bancale'); if (!card) return;
   void card.offsetWidth; card.classList.add('trovato');
   card.scrollIntoView({behavior:'smooth', block:'start'});
-  plabels.querySelectorAll('.ptag')[i]?.classList.add('trovato');
-  card.querySelector('input')?.focus({preventScroll:true});
 }
 qIn.addEventListener('input', mostraRisultati);
 qIn.addEventListener('focus', () => { if (qIn.value.trim()) mostraRisultati(); });
@@ -883,10 +952,10 @@ document.addEventListener('pointerdown', e => { if (!$('cerca').contains(e.targe
 
 /* --- menù Prodotti: elenco codici con descrizione --- */
 const drawer = $('drawer'), dLista = $('dLista');
-function dovePallet(cod) {                 /* tutti i pallet che usano quel codice */
+function dovePallet(cod) {                 /* tutti i bancali che contengono quel codice */
   const k = chiave(cod), out = [];
   const ids = new Set(Object.keys(S.dati)); if (S.sez) ids.add(S.sez.id);
-  for (const id of ids) palletDi(id).forEach((p,i) => { if (chiave(p.codice) === k) { const [corsia,kk,l] = id.split('-'); out.push({id, corsia, k:+kk, l:+l, i, p}); } });
+  for (const id of ids) palletDi(id).forEach((b,i) => { if (b?.righe.some(r => chiave(r.codice) === k)) { const [corsia,kk,l] = id.split('-'); out.push({id, corsia, k:+kk, l:+l, i}); } });
   return out.sort((a,b) => a.id.localeCompare(b.id,'it',{numeric:true}) || a.i - b.i);
 }
 function apriDrawer() {
@@ -896,40 +965,6 @@ function apriDrawer() {
 function chiudiDrawer() {
   drawer.hidden = true; S.dModifica = S.dArmato = S.dBloccato = S.dSvuota = S.dEsito = null;
   $('apriProdotti').setAttribute('aria-expanded','false'); $('apriProdotti').focus();
-}
-/* Scelta del codice di un pallet: menù a tendina ricostruito dall'elenco prodotti attuale
-   (su iPhone apre la ruota nativa; la datalist di Safari non si aggiornava). */
-function opzioniCodice(cod) {
-  const m = cod ? trovaProdotto(cod) : null;
-  let h = `<option value="">${S.catalogo.length ? 'Scegli…' : 'Nessun prodotto: aggiungilo dal menù ☰'}</option>`;
-  if (cod && !m) h += `<option value="${esc(cod)}" selected>${esc(cod)} (non in elenco)</option>`;
-  h += S.catalogo.map(p => `<option value="${esc(p.codice)}"${m && m.id === p.id ? ' selected' : ''}>${esc([etichetta(p), p.descrizione].filter(Boolean).join(' · '))}</option>`).join('');
-  return h;
-}
-/* Ricerca del codice dentro la scheda pallet: elenco toccabile dei prodotti che contengono il testo. */
-function trovaCodici(testo) {
-  const k = chiave(testo); if (!k) return [];
-  return S.catalogo.filter(p => chiave(p.codice).includes(k) || chiave(p.descrizione).includes(k));
-}
-function mostraCod(i, testo) {
-  const ul = $(`tc-${i}`); if (!ul) return;
-  if (!chiave(testo)) { ul.hidden = true; ul.innerHTML = ''; return; }
-  const elenco = trovaCodici(testo), max = 8;
-  ul.innerHTML = elenco.length
-    ? elenco.slice(0, max).map(p => `<li><button type="button" data-act="scegli" data-p="${i}" data-cod="${esc(p.codice)}"><b>${esc(etichetta(p))}</b>${p.descrizione ? `<small>${esc(p.descrizione)}</small>` : ''}</button></li>`).join('')
-      + (elenco.length > max ? `<li class="hint">Altri ${elenco.length - max}: scrivi qualche carattere in più.</li>` : '')
-    : `<li class="hint">Nessun prodotto trovato. Aggiungilo dal menù ☰.</li>`;
-  ul.hidden = false;
-}
-function aggiornaSceltaCodici() {
-  if (!S.draft) return;
-  document.querySelectorAll('#pbody input[data-q]').forEach(q => mostraCod(+q.dataset.p, q.value));
-  document.querySelectorAll('#pbody select[data-f="codice"]').forEach(sel => {
-    const i = +sel.dataset.p; if (!S.draft[i]) return;
-    sel.innerHTML = opzioniCodice(S.draft[i].codice);
-    const m = trovaProdotto(S.draft[i].codice);
-    segnaCodice(i, S.draft[i].codice && !m ? 'Questo codice non è nell\'elenco prodotti: aggiungilo dal menù Prodotti o scegline un altro.' : '');
-  });
 }
 function disegnaDrawer() {
   if (drawer.hidden) return;
@@ -941,50 +976,50 @@ function disegnaDrawer() {
   const sola = !db ? ' disabled' : '';
   dLista.innerHTML = elenco.map(p => {
     const dove = dovePallet(p.codice), n = dove.length;
-    const uso = `<span class="uso${n ? ' si' : ''}">${n ? `Su ${n} ${n === 1 ? 'pallet' : 'pallet'}` : 'Non usato'}</span>`;
+    const uso = `<span class="uso${n ? ' si' : ''}">${n ? `Su ${n} ${n === 1 ? 'bancale' : 'bancali'}` : 'Non usato'}</span>`;
     const bloccaTipo = n && p.tipoUnita;
     if (S.dModifica === p.id) return `<li data-id="${esc(p.id)}"><form class="fMod" data-id="${esc(p.id)}" novalidate>
       <div class="tre2">
         <label>Codice prodotto<input name="codice" maxlength="40" value="${esc(p.codice)}" autocomplete="off" spellcheck="false"${n ? ' disabled' : ''}></label>
         <label>Tipo unità<select name="tipo"${bloccaTipo ? ' disabled' : ''}><option value="">Scegli…</option>${TIPI.map(t => `<option${t === p.tipoUnita ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
       </div>
-      ${n ? `<p class="hint">Il codice è su ${n} pallet: per cambiare codice${bloccaTipo ? ' o tipo' : ''}, prima svuotali. La descrizione si può cambiare.</p>` : ''}
+      ${n ? `<p class="hint">Il codice è su ${n} ${n === 1 ? 'bancale' : 'bancali'}: per cambiare codice${bloccaTipo ? ' o tipo' : ''}, prima toglilo da lì. La descrizione si può cambiare.</p>` : ''}
       <label>Descrizione<input name="descrizione" maxlength="120" value="${esc(p.descrizione)}" autocomplete="off"></label>
       <p class="err" role="alert" hidden></p>
       <div class="row"><button class="btn primary" type="submit">Salva</button><button class="btn" type="button" data-act="annulla">Annulla</button></div></form></li>`;
     let extra = '';
-    if (S.dBloccato === p.id && n) extra = `<p class="err">Non posso eliminarlo: il codice è ancora su questi pallet. Liberali tutti con “Svuota i suoi pallet”, oppure aprili uno per uno:</p>
-      <div class="dove-lista">${dove.map((d,j) => `<button type="button" data-act="vai" data-id="${esc(p.id)}" data-j="${j}">${esc(codiceSez(d.id))} · pallet ${d.i+1}</button>`).join('')}</div>`;
-    else if (S.dSvuota === p.id && n) extra = `<p class="err">Toglie codice, unità e lotti da ${n} pallet: restano nelle loro sezioni come posti liberi. Non si annulla.</p>`;
+    if (S.dBloccato === p.id && n) extra = `<p class="err">Non posso eliminarlo: il codice è ancora su questi bancali. Toglilo da tutti con “Togli dai bancali”, oppure aprili uno per uno:</p>
+      <div class="dove-lista">${dove.map((d,j) => `<button type="button" data-act="vai" data-id="${esc(p.id)}" data-j="${j}">${esc(codiceSez(d.id))} · posto ${d.i+1}</button>`).join('')}</div>`;
+    else if (S.dSvuota === p.id && n) extra = `<p class="err">Toglie questo prodotto, con unità e lotti, da ${n} ${n === 1 ? 'bancale' : 'bancali'}. I bancali restano al loro posto. Non si annulla.</p>`;
     else if (S.dArmato === p.id) extra = `<p class="err">L'eliminazione non si annulla.</p>`;
     if (S.dEsito?.id === p.id) extra += `<p class="hint" role="status">${esc(S.dEsito.testo)}</p>`;
     const tipoInfo = p.tipoUnita ? '' : ` <span class="pill tipo manca">tipo da scegliere</span>`;
     return `<li data-id="${esc(p.id)}"><div class="prow"><b>${esc(etichetta(p))}${tipoInfo}</b>${uso}<small>${esc(p.descrizione) || 'Senza descrizione'}</small></div>${extra}
       <div class="row"><button class="btn" type="button" data-act="modifica" data-id="${esc(p.id)}"${sola}>Modifica</button>
-      ${n ? `<button class="btn danger" type="button" data-act="svuotaTutti" data-id="${esc(p.id)}"${sola}>${S.dSvuota === p.id ? `Conferma: libera ${n} pallet` : 'Svuota i suoi pallet'}</button>` : ''}
+      ${n ? `<button class="btn danger" type="button" data-act="svuotaTutti" data-id="${esc(p.id)}"${sola}>${S.dSvuota === p.id ? `Conferma: togli da ${n} ${n === 1 ? 'bancale' : 'bancali'}` : 'Togli dai bancali'}</button>` : ''}
       <button class="btn danger" type="button" data-act="elimina" data-id="${esc(p.id)}"${sola}>${S.dArmato === p.id ? 'Conferma eliminazione' : 'Elimina'}</button></div></li>`;
   }).join('');
 }
-/* Libera ogni pallet che contiene quel codice: via codice, unità e lotti; il posto resta nella sezione. */
+/* Toglie un codice (con unità e lotti) da tutti i bancali che lo contengono; i bancali restano al loro posto. */
 async function svuotaProdotto(cod) {
   await salva();
   const k = chiave(cod), ids = [...new Set(dovePallet(cod).map(d => d.id))];
-  let liberati = 0, falliti = 0;
+  let tolti = 0, falliti = 0;
+  const togli = slots => slots.map(b => { if (!b) return b; const righe = b.righe.filter(r => chiave(r.codice) !== k); if (righe.length < b.righe.length) tolti++; return {righe:righe.map(rigaDa)}; });
   for (const id of ids) {
+    const prima = tolti;
     if (S.sez?.id === id) {
-      S.draft = S.draft.map(p => chiave(p.codice) === k ? (liberati++, palletVuoto()) : p);
-      S.dirty = true; scheda(); aggiornaLuci(); await salva();
-      if (S.dirty) falliti++;
+      S.draft = togli(S.draft); S.dirty = true; scheda(); aggiornaLuci(); await salva();
+      if (S.dirty) { falliti++; tolti = prima; }
       continue;
     }
-    const doc = S.dati[id] || {}, prima = liberati;
-    const pallet = (doc.pallet || []).map(p => chiave(p.codice) === k ? (liberati++, {codice:'', tipoUnita:'BOX', unitaProdotto:null, lotti:[]}) : p);
-    try { const nuovo = {...doc, pallet, aggiornato:new Date().toISOString()}; await db.doc(`sezioni/${id}`).set(nuovo); S.dati[id] = nuovo; }
-    catch { falliti++; liberati = prima; }
+    try { const nuovo = {slot:pulisci(togli(palletDi(id))), aggiornato:new Date().toISOString()}; await db.doc(`sezioni/${id}`).set(nuovo); S.dati[id] = normalizza(nuovo); }
+    catch { falliti++; tolti = prima; }
   }
   if (S.corsia) aggiornaLuci();
-  return falliti ? `Liberati ${liberati} pallet, ma ${falliti} ${falliti === 1 ? 'sezione non è stata salvata' : 'sezioni non sono state salvate'}: controlla la connessione e riprova.`
-                 : `Liberati ${liberati} pallet. Ora puoi eliminare il codice, se vuoi.`;
+  const nb = n => `${n} ${n === 1 ? 'bancale' : 'bancali'}`;
+  return falliti ? `Tolto da ${nb(tolti)}, ma ${falliti} ${falliti === 1 ? 'sezione non è stata salvata' : 'sezioni non sono state salvate'}: controlla la connessione e riprova.`
+                 : `Tolto da ${nb(tolti)}. Ora puoi eliminare il codice, se vuoi.`;
 }
 const nuovoId = () => 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
 function controllaCodice(codice, id) {
@@ -1026,7 +1061,7 @@ dLista.addEventListener('click', async e => {
     S.dModifica = S.dArmato = S.dBloccato = null;
     if (S.dSvuota !== p.id) { S.dSvuota = p.id; S.dEsito = null; return disegnaDrawer(); }
     S.dSvuota = null;
-    b.disabled = true; b.textContent = 'Svuoto…';
+    b.disabled = true; b.textContent = 'Tolgo…';
     const testo = await svuotaProdotto(p.codice);
     S.dEsito = {id:p.id, testo}; disegnaDrawer();
     dLista.querySelector(`li[data-id="${CSS.escape(p.id)}"] [data-act="elimina"]`)?.focus();
@@ -1049,75 +1084,98 @@ $('apriProdotti').addEventListener('click', () => drawer.hidden ? apriDrawer() :
 $('chiudiProdotti').addEventListener('click', chiudiDrawer);
 drawer.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); chiudiDrawer(); } });
 
-/* --- scheda della sezione --- */
-const palletVuoto = () => ({codice:'', tipoUnita:'BOX', unitaProdotto:'', lotti:[]});
-function daDoc(d) {
-  return (d?.pallet || []).map(p => ({
-    codice: p.codice ?? '', tipoUnita: TIPI.includes(p.tipoUnita) ? p.tipoUnita : 'BOX', unitaProdotto: p.unitaProdotto ?? '',
-    lotti: (p.lotti || []).map(x => ({lotto:x.lotto ?? '', unita:x.unita ?? ''})),
-  }));
-}
+/* --- scheda della sezione: 6 posti (1-3 sul ripiano, 4-6 sopra); ogni bancale può avere più prodotti, ciascuno con i suoi lotti --- */
+const daDoc = slots => (slots || vuoti()).map(b => b ? {righe:b.righe.map(rigaDa)} : null);
 const num = v => v === '' || v == null ? null : Math.max(0, Math.floor(Number(v)) || 0);
-function pulisci(pal) {
-  return pal.map(p => ({codice:String(p.codice).trim(), tipoUnita:tipoDi(p), unitaProdotto:num(p.unitaProdotto),
-    lotti:p.lotti.filter(x => String(x.lotto).trim() || x.unita !== '').map(x => ({lotto:String(x.lotto).trim(), unita:num(x.unita)}))}));
+function pulisci(slots) {
+  return slots.map(b => b ? {righe:b.righe.map(r => ({codice:String(r.codice ?? '').trim(), unita:num(r.unita),
+    lotti:r.lotti.filter(x => String(x.lotto ?? '').trim() || (x.unita !== '' && x.unita != null)).map(x => ({lotto:String(x.lotto ?? '').trim(), unita:num(x.unita)}))}))} : null);
+}
+const nomePosto = s => `Posto ${s+1} · ${pianoSlot(s) ? 'sopra' : 'sotto'}`;
+const R = i => S.draft?.[S.slotSel]?.righe?.[i];
+function riassunto(b) {
+  if (!b) return 'Libero';
+  const cod = b.righe.filter(occupato);
+  if (!cod.length) return 'Bancale vuoto';
+  return cod.length === 1 ? cod[0].codice : `${cod.length} prodotti`;
+}
+function disegnaSchema() {
+  const el = $('schema'); if (!el || !S.draft) return;
+  const btn = s => { const b = S.draft[s], appeso = pianoSlot(s) && !S.draft[s - COLONNE], sel = s === S.slotSel;
+    return `<button type="button" class="posto ${b ? 'occ' : 'free'}${sel ? ' sel' : ''}${appeso ? ' appeso' : ''}${s === S.trovato ? ' trovato' : ''}" data-act="posto" data-s="${s}" aria-pressed="${sel}" aria-label="${esc(nomePosto(s))}: ${esc(riassunto(b))}">
+      <span class="n">${s+1}</span><span class="cosa">${esc(riassunto(b))}</span></button>`; };
+  el.innerHTML = `<span class="piano">Sopra</span>${[3,4,5].map(btn).join('')}<span class="piano">Sotto</span>${[0,1,2].map(btn).join('')}`;
 }
 function aggiornaStato() {
-  const st = statoDi(S.draft);
-  const ps = $('pstato'); ps.className = `pill ${st}`;
-  ps.textContent = S.draft.length ? `${NOMI[st]} · ${S.draft.filter(occupato).length} di ${S.draft.length} occupati` : 'Numero di pallet da indicare';
-  S.draft.forEach((p,i) => {
-    const card = $(`pal-${i}`); if (!card) return;
-    card.className = `pal ${occupato(p) ? 'occ' : 'free'}`;
-    card.querySelector('.pill').className = `pill ${occupato(p) ? 'pieno' : 'libero'}`;
-    card.querySelector('.pill').textContent = occupato(p) ? 'Occupato' : 'Libero';
-  });
+  const st = statoDi(S.draft), ps = $('pstato');
+  ps.className = `pill ${st}`; ps.textContent = `${NOMI[st]} · ${posti(S.draft)} di ${NSLOT} posti occupati`;
+  disegnaSchema();
 }
 function scheda() {
-  const c = S.corsia, s = S.sez, sola = !db;
+  const c = S.corsia, s = S.sez, sola = !db, dis = sola ? ' disabled' : '';
+  if (!(S.slotSel >= 0 && S.slotSel < NSLOT)) S.slotSel = 0;
   $('psub').textContent = `Corsia ${c.id} · campata ${romano(s.k)} · livello ${s.l}${s.l === 1 ? ' (a terra)' : ''}`;
   $('ptitle').textContent = `Sezione ${codiceSez(s.id)}`;
-  const dis = sola ? ' disabled' : '';
   let h = '';
   if (sola) h += `<p class="err">I dati non sono raggiungibili da questa vista: la scheda è in sola lettura.</p>`;
-  h += `<div class="npal"><span>Numero di pallet</span><div class="step">
-      <button type="button" data-act="meno" aria-label="Un pallet in meno"${dis}>−</button><output id="npal">${S.draft.length}</output>
-      <button type="button" data-act="piu" aria-label="Un pallet in più"${dis}>+</button></div></div>`;
+  h = `<div class="schema" id="schema" role="group" aria-label="Posti della sezione: 1–3 sul ripiano, 4–6 sopra"></div>` + h;
   if (S.err) h += `<p class="err" role="alert">${esc(S.err)}</p>`;
-  if (!S.draft.length) h += `<p class="hint">Indica quanti pallet stanno in questa sezione. Per ognuno potrai inserire prodotto e lotti.</p>`;
-  S.draft.forEach((p,i) => {
-    const armed = S.armed === `svuota-${i}`;
-    h += `<section class="pal" id="pal-${i}"><h3>Pallet ${i+1}<span class="pill"></span></h3>
-      <div class="two">
-        <label>Codice prodotto<select id="f-${i}-codice" data-p="${i}" data-f="codice"${dis}>${opzioniCodice(p.codice)}</select></label>
-        <label><span id="ul-${i}">${p.codice ? `Unità ${tipoDi(p)}` : 'Unità per prodotto'}</span><input id="f-${i}-unita" data-p="${i}" data-f="unitaProdotto" type="number" min="0" inputmode="numeric" value="${esc(p.unitaProdotto)}"${dis}></label>
-      </div>
-      <div class="cercaCod"><input type="search" id="q-${i}" data-p="${i}" data-q="1" aria-label="Cerca il codice prodotto del pallet ${i+1}" placeholder="🔍 Cerca codice o descrizione…" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search"${dis}>
-        <ul class="trovaCod" id="tc-${i}" hidden></ul></div>
-      <p class="desc" id="d-${i}">${esc(descrizioneDi(p.codice))}</p>
-      <p class="err" id="ce-${i}" role="alert"${!p.codice || trovaProdotto(p.codice) ? ' hidden' : ''}>${p.codice && !trovaProdotto(p.codice) ? 'Questo codice non è nell\'elenco prodotti: aggiungilo dal menù Prodotti o scegline un altro.' : ''}</p>
-      <div class="lotti"><h4>Lotti</h4>
-        ${p.lotti.map((x,j) => `<div class="lotto">
-          <label>Lotto<input id="f-${i}-l${j}-lotto" data-p="${i}" data-l="${j}" data-f="lotto" value="${esc(x.lotto)}" autocomplete="off"${dis}></label>
-          <label>Unità per lotto<input id="f-${i}-l${j}-unita" data-p="${i}" data-l="${j}" data-f="unita" type="number" min="0" inputmode="numeric" value="${esc(x.unita)}"${dis}></label>
-          <button type="button" class="btn" data-act="toglilotto" data-p="${i}" data-l="${j}" aria-label="Togli il lotto ${j+1} del pallet ${i+1}"${dis}>Togli</button></div>`).join('')}
-        <div class="row"><button type="button" class="btn" data-act="lotto" data-p="${i}"${dis}>+ Aggiungi lotto</button>
-        ${occupato(p) || p.lotti.length || p.unitaProdotto !== '' ? `<button type="button" class="btn danger" data-act="svuota" data-p="${i}"${dis}>${armed ? 'Conferma: svuota pallet' : 'Svuota pallet'}</button>` : ''}</div>
-      </div></section>`;
-  });
+  const p = S.slotSel, b = S.draft[p];
+  if (!b) {
+    const base = pianoSlot(p) ? p - COLONNE : -1, ok = base < 0 || S.draft[base];
+    h += `<section class="pal free" id="bancale"><h3>${esc(nomePosto(p))}<span class="pill libero">Libero</span></h3>
+      ${ok ? `<p class="hint">Nessun bancale in questo posto.</p>
+        <div class="row"><button type="button" class="btn primary" data-act="metti"${dis}>Metti un bancale qui</button></div>`
+           : `<p class="hint">Per mettere un bancale qui serve prima un bancale sotto, nel posto ${base+1}.</p>
+        <div class="row"><button type="button" class="btn" data-act="posto" data-s="${base}">Vai al posto ${base+1}</button></div>`}
+      </section>`;
+  } else {
+    const armB = S.armed === 'bancale';
+    h += `<section class="pal occ" id="bancale"><h3>Bancale · ${esc(nomePosto(p))}<span class="pill pieno">Occupato</span></h3>`;
+    if (!b.righe.length) h += `<p class="hint">Bancale vuoto: aggiungi i prodotti che contiene.</p>`;
+    b.righe.forEach((r, i) => {
+      const armR = S.armed === `riga-${i}`, manca = r.codice && !trovaProdotto(r.codice);
+      h += `<div class="riga" id="riga-${i}"><h4>Prodotto ${i+1}</h4>
+        <div class="two">
+          <label>Codice prodotto<input id="f-${i}-codice" data-r="${i}" data-f="codice" value="${esc(r.codice)}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Tocca e scegli…" role="combobox" aria-expanded="false" aria-controls="sc-${i}" aria-autocomplete="list"${dis}></label>
+          <label><span id="ul-${i}">${r.codice ? `Unità ${tipoDi(r)}` : 'Unità'}</span><input id="f-${i}-unita" data-r="${i}" data-f="unita" type="number" min="0" inputmode="numeric" value="${esc(r.unita)}"${dis}></label>
+        </div>
+        <ul class="scelta" id="sc-${i}" data-r="${i}" role="listbox" aria-label="Codici prodotto" hidden></ul>
+        <p class="desc" id="d-${i}">${esc(descrizioneDi(r.codice))}</p>
+        <p class="err" id="ce-${i}" role="alert"${manca ? '' : ' hidden'}>${manca ? 'Questo codice non è nell\'elenco prodotti: aggiungilo dal menù Prodotti o scegline un altro.' : ''}</p>
+        <div class="lotti"><h4>Lotti di questo prodotto</h4>
+          ${r.lotti.map((x,j) => `<div class="lotto">
+            <label>Lotto<input id="f-${i}-l${j}-lotto" data-r="${i}" data-l="${j}" data-f="lotto" value="${esc(x.lotto)}" autocomplete="off"${dis}></label>
+            <label>Unità per lotto<input id="f-${i}-l${j}-unita" data-r="${i}" data-l="${j}" data-f="unita" type="number" min="0" inputmode="numeric" value="${esc(x.unita)}"${dis}></label>
+            <button type="button" class="btn" data-act="toglilotto" data-r="${i}" data-l="${j}" aria-label="Togli il lotto ${j+1} del prodotto ${i+1}"${dis}>Togli</button></div>`).join('')}
+          <div class="row"><button type="button" class="btn" data-act="lotto" data-r="${i}"${dis}>+ Aggiungi lotto</button>
+          <button type="button" class="btn danger" data-act="togliriga" data-r="${i}"${dis}>${armR ? 'Conferma: togli prodotto' : 'Togli prodotto'}</button></div>
+        </div></div>`;
+    });
+    h += `<div class="row"><button type="button" class="btn primary" data-act="aggriga"${dis}>+ Aggiungi ${b.righe.length ? 'un altro prodotto' : 'un prodotto'}</button></div>
+      <div class="row"><button type="button" class="btn danger" data-act="toglibancale"${dis}>${armB ? 'Conferma: togli il bancale' : 'Togli il bancale da questo posto'}</button></div>
+      ${armB ? '<p class="err">Toglie il bancale con tutti i suoi prodotti e lotti. Non si annulla.</p>' : ''}
+    </section>`;
+  }
   $('pbody').innerHTML = h;
   aggiornaStato();
+}
+function scegliPosto(s) {
+  if (!(s >= 0 && s < NSLOT) || !S.draft) return;
+  S.slotSel = s; S.armed = null; S.err = ''; S.trovato = null;
+  scheda(); aggiornaLuci();
+  $('bancale')?.scrollIntoView({behavior:'smooth', block:'nearest'});
 }
 let saveT = null, chain = Promise.resolve();
 function salvaPresto() { S.dirty = true; $('salva').textContent = 'Modifiche da salvare…'; clearTimeout(saveT); saveT = setTimeout(salva, 600); aggiornaStato(); aggiornaLuci(); }
 function salva() {
   clearTimeout(saveT); saveT = null;
   if (!S.dirty || !S.sez || !db) return chain;
-  const id = S.sez.id, data = {pallet:pulisci(S.draft), aggiornato:new Date().toISOString()};
+  const id = S.sez.id, data = {slot:pulisci(S.draft), aggiornato:new Date().toISOString()};
   S.dirty = false;
   chain = chain.then(async () => {
     $('salva').textContent = 'Salvataggio…';
-    try { await db.doc(`sezioni/${id}`).set(data); S.dati[id] = data; if (S.sez?.id === id && !S.dirty) $('salva').textContent = 'Salvato'; }
+    try { await db.doc(`sezioni/${id}`).set(data); S.dati[id] = normalizza(data); if (S.sez?.id === id && !S.dirty) $('salva').textContent = 'Salvato'; }
     catch { if (S.sez?.id === id) { S.dirty = true; $('salva').textContent = 'Salvataggio non riuscito. Controlla la connessione: riprovo alla prossima modifica.'; } }
   });
   return chain;
@@ -1126,72 +1184,119 @@ const pannello = $('panel');
 function descrizioneDi(cod) { const pr = trovaProdotto(cod); return pr ? [etichetta(pr), pr.descrizione].filter(Boolean).join(' · ') : ''; }
 function segnaCodice(i, testo) {
   const e = $(`ce-${i}`); if (e) { e.textContent = testo; e.hidden = !testo; }
-  const d = $(`d-${i}`); if (d) d.textContent = descrizioneDi(S.draft[i]?.codice);
-  const u = $(`ul-${i}`); if (u) u.textContent = S.draft[i]?.codice ? `Unità ${tipoDi(S.draft[i])}` : 'Unità per prodotto';
+  const d = $(`d-${i}`); if (d) d.textContent = descrizioneDi(R(i)?.codice);
+  const u = $(`ul-${i}`); if (u) u.textContent = R(i)?.codice ? `Unità ${tipoDi(R(i))}` : 'Unità';
+  disegnaSchema();
 }
-/* Il codice di un pallet si accetta solo se è nell'elenco prodotti. */
+/* Il codice di una riga si accetta solo se è nell'elenco prodotti. */
 function leggiCodice(el, i, uscita) {
+  const r = R(i); if (!r) return;
   const v = el.value.trim(), m = trovaProdotto(v);
-  if (!v) { if (S.draft[i].codice) { S.draft[i].codice = ''; salvaPresto(); } segnaCodice(i, ''); return; }
+  if (!v) { if (r.codice) { r.codice = ''; salvaPresto(); } segnaCodice(i, ''); return; }
   if (m) {
-    if (S.draft[i].codice !== m.codice) { S.draft[i].codice = m.codice; salvaPresto(); }
+    if (r.codice !== m.codice) { r.codice = m.codice; salvaPresto(); }
     if (uscita) el.value = m.codice;
     segnaCodice(i, ''); return;
   }
-  if (uscita) { el.value = S.draft[i].codice; segnaCodice(i, `“${v}” non è nell'elenco prodotti: ho rimesso il codice di prima. Aggiungilo dal menù Prodotti se è nuovo.`); }
-  else segnaCodice(i, 'Codice non presente nell\'elenco prodotti: scegline uno dai suggerimenti.');
+  if (uscita) { el.value = r.codice; segnaCodice(i, `“${v}” non è nell'elenco prodotti: ho rimesso il codice di prima. Aggiungilo dal menù Prodotti se è nuovo.`); }
+  else segnaCodice(i, '');             /* mentre si scrive l'elenco sotto il campo mostra i codici che corrispondono */
 }
+/* Elenco dei codici sotto il campo: si filtra per codice o descrizione e si sceglie con un tocco. */
+function mostraScelta(i, testo, tutto = false) {
+  const ul = $(`sc-${i}`), inp = $(`f-${i}-codice`); if (!ul || !inp) return;
+  const k = tutto ? '' : chiave(testo), scelto = chiave(testo), tutti = S.catalogo;
+  let h;
+  if (!tutti.length) h = `<li class="vuoto">Nessun prodotto: aggiungilo dal menù ☰.</li>`;
+  else {
+    const el = tutti.filter(p => !k || chiave(p.codice).includes(k) || chiave(p.descrizione).includes(k) || chiave(etichetta(p)).includes(k));
+    h = el.slice(0, 80).map(p => `<li role="option" data-cod="${esc(p.codice)}"${chiave(p.codice) === scelto ? ' class="on"' : ''}><b>${esc(etichetta(p))}</b>${p.descrizione ? `<small>${esc(p.descrizione)}</small>` : ''}</li>`).join('')
+      || `<li class="vuoto">Nessun codice corrisponde a “${esc(testo.trim())}”. Se è nuovo, aggiungilo dal menù ☰.</li>`;
+    if (el.length > 80) h += `<li class="vuoto">Altri ${el.length - 80} codici: scrivi qualche carattere in più.</li>`;
+  }
+  ul.innerHTML = h; ul.hidden = false; inp.setAttribute('aria-expanded', 'true');
+  const on = ul.querySelector('li.on'); if (on) ul.scrollTop = Math.max(0, on.offsetTop - ul.offsetTop - 60);
+}
+/* Toccando il campo: se c'è già un codice valido si vede tutto l'elenco, così si cambia senza cancellare; altrimenti l'elenco filtrato. */
+function apriScelta(el) { mostraScelta(+el.dataset.r, el.value, !!trovaProdotto(el.value)); }
+function chiudiScelta(i) { const ul = $(`sc-${i}`); if (ul) ul.hidden = true; $(`f-${i}-codice`)?.setAttribute('aria-expanded', 'false'); }
+pannello.addEventListener('focusin', e => { const el = e.target; if (el.dataset?.f === 'codice') { apriScelta(el); if (el.value) el.select(); } });
+/* Invio: sceglie il codice se ne resta uno solo, o quello scritto per intero. */
+pannello.addEventListener('keydown', e => {
+  const el = e.target; if (e.key !== 'Enter' || el.dataset?.f !== 'codice') return;
+  e.preventDefault();
+  const ul = $(`sc-${el.dataset.r}`); if (!ul || ul.hidden) return;
+  const li = ul.querySelectorAll('li[data-cod]'), uno = li.length === 1 ? li[0] : ul.querySelector('li.on');
+  if (uno) scegliCodice(uno);
+});
+/* Su iPhone il tocco sull'elenco toglie prima il fuoco al campo: l'elenco resta aperto un attimo, così il tocco arriva. */
+pannello.addEventListener('focusout', e => {
+  const el = e.target; if (el.dataset?.f !== 'codice') return;
+  const i = +el.dataset.r;
+  setTimeout(() => { if (document.activeElement !== el) chiudiScelta(i); }, 400);
+});
+function scegliCodice(li) {
+  const i = +li.parentElement.dataset.r, inp = $(`f-${i}-codice`); if (!inp || !R(i)) return;
+  inp.value = li.dataset.cod; S.armed = null; leggiCodice(inp, i, true); chiudiScelta(i);
+  if (document.activeElement === inp) inp.blur();
+  $(`f-${i}-unita`)?.focus({preventScroll:true});
+}
+/* tocco breve = scelta; trascinare il dito fa solo scorrere l'elenco */
+let toccoScelta = null;
+pannello.addEventListener('pointerdown', e => {
+  const li = e.target.closest('.scelta li[data-cod]');
+  toccoScelta = li ? {li, x:e.clientX, y:e.clientY} : null;
+  if (li && e.pointerType === 'mouse') e.preventDefault();      /* col mouse il campo resta attivo */
+});
+pannello.addEventListener('pointerup', e => {
+  const t = toccoScelta; toccoScelta = null;
+  if (!t || Math.hypot(e.clientX - t.x, e.clientY - t.y) > 10) return;
+  e.preventDefault(); scegliCodice(t.li);
+});
+pannello.addEventListener('pointercancel', () => { toccoScelta = null; });
+pannello.addEventListener('click', e => {        /* riserva: tastiera o browser senza pointer events */
+  const li = e.target.closest('.scelta li[data-cod]'); if (li && !li.parentElement.hidden) scegliCodice(li);
+});
 pannello.addEventListener('change', e => {
   const el = e.target;
-  if (el.dataset.f === 'codice' && S.draft?.[+el.dataset.p]) leggiCodice(el, +el.dataset.p, true);
+  if (el.dataset.f === 'codice' && R(+el.dataset.r)) leggiCodice(el, +el.dataset.r, true);
 });
 pannello.addEventListener('input', e => {
-  const el = e.target, i = +el.dataset.p, f = el.dataset.f;
-  if (el.dataset.q && S.draft?.[i]) return mostraCod(i, el.value);
-  if (!f || !S.draft?.[i]) return;
-  if (f === 'codice') { S.armed = null; leggiCodice(el, i, false); return; }
-  if (el.dataset.l !== undefined) S.draft[i].lotti[+el.dataset.l][f] = el.value;
-  else S.draft[i][f] = el.value;
+  const el = e.target, i = +el.dataset.r, f = el.dataset.f, r = R(i);
+  if (!f || !r) return;
+  if (f === 'codice') { S.armed = null; leggiCodice(el, i, false); mostraScelta(i, el.value); return; }
+  if (el.dataset.l !== undefined) r.lotti[+el.dataset.l][f] = el.value;
+  else r[f] = el.value;
   S.armed = null;
   salvaPresto();
 });
-/* Invio nella ricerca: se c'è un solo prodotto corrispondente, lo sceglie. */
-pannello.addEventListener('keydown', e => {
-  const el = e.target; if (e.key !== 'Enter' || !el.dataset.q) return;
-  e.preventDefault();
-  const r = trovaCodici(el.value);
-  if (r.length === 1) $(`tc-${el.dataset.p}`)?.querySelector('[data-act="scegli"]')?.click();
-  else el.blur();
-});
 pannello.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b || !S.draft) return;
-  const i = +b.dataset.p, act = b.dataset.act;
+  const act = b.dataset.act, i = +b.dataset.r, p = S.slotSel, banc = S.draft[p];
+  if (act === 'posto') return scegliPosto(+b.dataset.s);
+  if (!db) return;
   S.err = '';
-  if (act === 'piu') {
-    if (S.draft.length >= M.maxPallet) { S.err = `Al massimo ${M.maxPallet} pallet per sezione.`; return scheda(); }
-    S.draft.push(palletVuoto());
-  } else if (act === 'meno') {
-    const last = S.draft[S.draft.length-1];
-    if (!last) return;
-    if (occupato(last) || last.lotti.length || last.unitaProdotto !== '') { S.err = `Il pallet ${S.draft.length} contiene dati: svuotalo prima di togliere un pallet.`; return scheda(); }
-    S.draft.pop();
-  } else if (act === 'lotto') S.draft[i].lotti.push({lotto:'', unita:''});
-  else if (act === 'toglilotto') S.draft[i].lotti.splice(+b.dataset.l, 1);
-  else if (act === 'scegli') {
-    const m = trovaProdotto(b.dataset.cod); if (!m) return;
-    S.draft[i].codice = m.codice; S.armed = null;
-    scheda(); salvaPresto();
-    $(`f-${i}-unita`)?.focus();          /* subito dopo il codice si scrivono le unità */
-    return;
+  let focus = null;
+  if (act === 'metti') {
+    if (pianoSlot(p) && !S.draft[p - COLONNE]) { S.err = `Serve prima un bancale sotto, nel posto ${p - COLONNE + 1}.`; return scheda(); }
+    S.draft[p] = {righe:[rigaVuota()]}; focus = 'f-0-codice';
+  } else if (!banc) return;
+  else if (act === 'aggriga') { banc.righe.push(rigaVuota()); focus = `f-${banc.righe.length-1}-codice`; }
+  else if (act === 'togliriga') {
+    const r = banc.righe[i]; if (!r) return;
+    const conDati = occupato(r) || r.lotti.length || (r.unita !== '' && r.unita != null);
+    if (conDati && S.armed !== `riga-${i}`) { S.armed = `riga-${i}`; return scheda(); }
+    banc.righe.splice(i, 1);
   }
-  else if (act === 'svuota') {
-    if (S.armed !== `svuota-${i}`) { S.armed = `svuota-${i}`; return scheda(); }
-    S.draft[i] = palletVuoto();
-  }
+  else if (act === 'lotto') { banc.righe[i].lotti.push({lotto:'', unita:''}); focus = `f-${i}-l${banc.righe[i].lotti.length-1}-lotto`; }
+  else if (act === 'toglilotto') banc.righe[i].lotti.splice(+b.dataset.l, 1);
+  else if (act === 'toglibancale') {
+    if (!pianoSlot(p) && S.draft[p + COLONNE]) { S.err = `Sopra c'è un altro bancale (posto ${p + COLONNE + 1}): toglilo prima.`; return scheda(); }
+    if (S.armed !== 'bancale') { S.armed = 'bancale'; return scheda(); }
+    S.draft[p] = null;
+  } else return;
   S.armed = null;
   scheda(); salvaPresto();
-  const focus = act === 'lotto' ? $(`f-${i}-l${S.draft[i].lotti.length-1}-lotto`) : null;
-  focus?.focus();
+  if (focus) $(focus)?.focus();
 });
 
 /* --- tocco e mouse sulla scena --- */
@@ -1369,7 +1474,7 @@ $('esporta').addEventListener('click', async () => {
   const pacco = archivio.esporta();
   if (S.sez && (S.dirty || saveT)) {      /* modifiche della scheda aperta non ancora salvate */
     const p = `sezioni/${S.sez.id}`;
-    pacco.doc = pacco.doc.filter(r => r.p !== p).concat({p, d:{pallet:pulisci(S.draft), aggiornato:new Date().toISOString()}, t:Date.now(), dev:archivio.dispositivo, del:false});
+    pacco.doc = pacco.doc.filter(r => r.p !== p).concat({p, d:{slot:pulisci(S.draft), aggiornato:new Date().toISOString()}, t:Date.now(), dev:archivio.dispositivo, del:false});
   }
   salva();
   const d = new Date(), z = n => String(n).padStart(2, '0');
@@ -1415,11 +1520,13 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     aggiornaLuci();                     /* il tipo di unità del codice decide rotoli o scatole */
     if (!dLista.contains(document.activeElement)) disegnaDrawer();
     if (S.sez && !pannello.contains(document.activeElement)) scheda();
-    else aggiornaSceltaCodici();        /* anche con il fuoco nella scheda: l'elenco dei codici è sempre quello attuale */
+    else if (S.sez) S.draft?.[S.slotSel]?.righe.forEach((r, i) => segnaCodice(i, r.codice && !trovaProdotto(r.codice) ? 'Questo codice non è nell\'elenco prodotti: aggiungilo dal menù Prodotti o scegline un altro.' : ''));
     if (!lista.hidden) mostraRisultati();
-  }, () => {});
+    const attivo = document.activeElement;
+    if (attivo?.dataset?.f === 'codice' && pannello.contains(attivo)) apriScelta(attivo);
+  });
   db.collection('sezioni').onSnapshot(snap => {
-    const dati = {}; snap.docs.forEach(d => { dati[d.id] = d.data(); });
+    const dati = {}; snap.docs.forEach(d => { dati[d.id] = normalizza(d.data()); });
     S.dati = dati;
     if (S.sez && !S.dirty && !saveT && !pannello.contains(document.activeElement)) { S.draft = daDoc(dati[S.sez.id]); scheda(); }
     aggiornaLuci();
